@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港返工放工交通快拍監察 — 澳景路 / 調景嶺 ⇄ 葵興 (KCC)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Noto Sans TC Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Hide scrollbars on horizontal filter tabs while keeping touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-500/30">
+
+  <!-- Sticky Top Navigation & Controls -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-slate-950/50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3">
+      <!-- Top Row: Brand, Clock & Action Buttons -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Mobile Clock -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                香港返工放工交通快拍監察
+              </h1>
+              <p id="header-subtitle" class="text-xs text-slate-400 truncate">
+                澳景路 / 調景嶺 ➔ 葵興 (KCC)
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Clock -->
+          <div class="lg:hidden text-right shrink-0">
+            <div id="clock-mobile" class="text-sm font-mono font-semibold text-emerald-400">--:--:--</div>
+            <div id="last-updated-mobile" class="text-[11px] text-slate-400">更新: --:--</div>
+          </div>
+        </div>
+
+        <!-- Desktop Clock & Control Buttons -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+          <!-- Desktop Clock -->
+          <div class="hidden lg:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-slate-800 mr-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="clock-desktop" class="text-sm font-mono font-semibold text-slate-100">--:--:--</span>
+              <span class="text-[11px] text-slate-400">HKT</span>
+            </div>
+            <span class="text-slate-700">|</span>
+            <span id="last-updated-desktop" class="text-xs text-slate-400">最後更新: --:--:--</span>
+          </div>
+
+          <!-- Auto-Refresh Countdown + Pause/Resume -->
+          <div class="flex items-center bg-slate-800/80 border border-slate-700/80 rounded-xl p-1">
+            <span id="countdown-badge" class="px-2.5 py-1 text-xs font-mono text-slate-300 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="countdown-text">120s</span>
+            </span>
+            <button
+              id="btn-pause"
+              type="button"
+              class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-700/80 hover:bg-slate-600 text-slate-200 transition-colors cursor-pointer"
+              title="暫停或恢復自動更新"
+            >
+              暫停
+            </button>
+          </div>
+
+          <!-- Manual Refresh Button -->
+          <button
+            id="btn-refresh"
+            type="button"
+            class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
+          >
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>立即更新</span>
+          </button>
+
+          <!-- Manage Cameras Button -->
+          <button
+            id="btn-manage"
+            type="button"
+            class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>管理鏡頭</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Direction Switcher, Grid Density & Route Filter Tabs -->
+      <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-col gap-3">
+        <!-- Direction Switcher + Grid Density Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Direction Toggle (To Work vs Return Home) -->
+          <div class="inline-flex bg-slate-950/80 border border-slate-700/90 rounded-xl p-1" role="group" aria-label="行程方向">
+            <button
+              type="button"
+              data-direction="work"
+              class="dir-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            >
+              <span>返工：澳景路 ➔ 葵興</span>
+            </button>
+            <button
+              type="button"
+              data-direction="home"
+              class="dir-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            >
+              <span>放工：葵興 ➔ 澳景路</span>
+            </button>
+          </div>
+
+          <!-- Grid Density Toggle -->
+          <div class="flex items-center justify-end gap-1.5 shrink-0">
+            <span class="text-xs text-slate-400 mr-1 hidden sm:inline">顯示密度:</span>
+            <div class="inline-flex bg-slate-800/90 border border-slate-700 rounded-xl p-1" role="group">
+              <button type="button" data-density="compact" class="density-btn px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer">
+                緊湊
+              </button>
+              <button type="button" data-density="normal" class="density-btn px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer">
+                標準
+              </button>
+              <button type="button" data-density="large" class="density-btn px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer">
+                大圖
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Route Filter Tabs -->
+        <div id="filter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Content -->
+  <main id="dashboard-container" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 space-y-8">
+    <!-- Route Sections Rendered by JS -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/50 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>
+        資料來源：香港運輸署實時交通快拍 (<span class="font-mono text-slate-300">tdcctv.data.one.gov.hk</span>)，約每 2 分鐘更新一次。
+      </p>
+      <a
+        href="https://www.hkemobility.gov.hk/tc/traffic-information/live/cctv"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
+      >
+        開啟香港出行易 HKeMobility 完整地圖 ↗
+      </a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal (Enlarged Camera View) -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <!-- Lightbox Header -->
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="lightbox-id" class="px-2 py-0.5 text-xs font-mono font-bold rounded-md bg-slate-800 text-emerald-400 border border-slate-700"></span>
+            <span id="lightbox-group" class="text-xs text-slate-400"></span>
+          </div>
+          <h3 id="lightbox-title" class="text-sm sm:text-base font-semibold text-white truncate mt-1"></h3>
+        </div>
+        <button
+          id="lightbox-close"
+          type="button"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+          aria-label="關閉預覽"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lightbox Image Area -->
+      <div class="bg-black relative aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+        <img id="lightbox-img" src="" alt="" class="w-full h-full object-contain" />
+        <div id="lightbox-error" class="hidden flex-col items-center justify-center text-center p-6 text-slate-400">
+          <svg class="w-10 h-10 text-slate-600 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <p class="text-sm font-medium text-slate-300">暫時無法載入此鏡頭影像</p>
+          <p class="text-xs text-slate-500 mt-1">鏡頭可能正在維修或編號已更改</p>
+        </div>
+      </div>
+
+      <!-- Lightbox Footer Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-900 border-t border-slate-800">
+        <span id="lightbox-time" class="text-xs text-slate-400 font-mono"></span>
+        <div class="flex items-center gap-2">
+          <button
+            id="lightbox-reload"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+          >
+            重新載入此鏡頭
+          </button>
+          <a
+            id="lightbox-raw-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors"
+          >
+            開啟原圖 ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Manager Modal -->
+  <div
+    id="manage-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-white">管理監察鏡頭</h2>
+          <p class="text-xs text-slate-400 mt-0.5">新增任何香港運輸署鏡頭編號，或隱藏／刪除不需要的鏡頭</p>
+        </div>
+        <button
+          id="manage-close"
+          type="button"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+          aria-label="關閉管理視窗"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Add New Camera Form -->
+        <form id="add-camera-form" class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">新增自訂鏡頭</h3>
+            <a
+              href="https://www.hkemobility.gov.hk/tc/traffic-information/live/cctv"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[11px] text-slate-400 hover:text-emerald-300 underline"
+            >
+              查詢鏡頭編號 ↗
+            </a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="input-cam-id" class="block text-xs font-medium text-slate-300 mb-1">鏡頭編號 (ID)</label>
+              <input
+                id="input-cam-id"
+                type="text"
+                required
+                placeholder="例如: K804F"
+                class="w-full px-3 py-2 text-sm font-mono uppercase rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="input-cam-name" class="block text-xs font-medium text-slate-300 mb-1">位置名稱</label>
+              <input
+                id="input-cam-name"
+                type="text"
+                required
+                placeholder="例如: 觀塘繞道近麗港城"
+                class="w-full px-3 py-2 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div class="flex-1">
+              <label for="input-cam-group" class="block text-xs font-medium text-slate-300 mb-1">所屬路線群組</label>
+              <select
+                id="input-cam-group"
+                class="w-full px-3 py-2 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+              >
+                <optgroup label="返工路線（澳景路 / 調景嶺 ➔ 葵興）">
+                  <option value="route1">返工 1：澳景路 → 藍田 → 觀塘道 → 龍翔道 → 呈祥道 → 青山公路</option>
+                  <option value="route2">返工 2：將藍 → 6號幹線 → 西九龍公路 → 青葵公路 → 葵青路</option>
+                  <option value="route3">返工 3：藍田 → 觀塘道 → 啟德隧道 → 西九龍走廊</option>
+                  <option value="route4">返工 4：藍田 → 觀塘道 → 太子道東 → 界限街</option>
+                </optgroup>
+                <optgroup label="放工路線（葵興 ➔ 藍田 / 調景嶺 / 澳景路）">
+                  <option value="ret1">放工 1：葵興 → 呈祥道 → 龍翔道 → 觀塘道 → 藍田 → 澳景路</option>
+                  <option value="ret2">放工 2：葵興 → 葵青路 → 青葵公路 → 西九龍公路 → 6號幹線 → 將藍</option>
+                  <option value="ret3">放工 3：葵興 → 西九龍走廊 → 加士居道 → 啟德隧道 → 觀塘道 → 藍田</option>
+                  <option value="ret4">放工 4：葵興 → 荔枝角道 / 界限街 → 太子道東 → 觀塘道 → 藍田</option>
+                </optgroup>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shrink-0"
+            >
+              + 加入清單
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Camera List -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">現有鏡頭列表</h3>
+            <span id="manage-count" class="text-xs text-slate-400">共 0 個鏡頭</span>
+          </div>
+          <div id="manage-list" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer (Reset to Default) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-800 bg-slate-950/50 shrink-0">
+        <div id="reset-area" class="flex items-center gap-2">
+          <button
+            id="btn-reset-prompt"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-colors cursor-pointer"
+          >
+            重設為預設鏡頭
+          </button>
+          <div id="reset-confirm-actions" class="hidden items-center gap-2">
+            <span class="text-xs text-rose-300">確定重設所有設定？</span>
+            <button
+              id="btn-reset-confirm"
+              type="button"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+            >
+              確定重設
+            </button>
+            <button
+              id="btn-reset-cancel"
+              type="button"
+              class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer"
+            >
+              取消
+            </button>
+          </div>
+        </div>
+        <button
+          id="manage-done"
+          type="button"
+          class="px-4 py-1.5 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors cursor-pointer"
+        >
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 text-xs font-medium shadow-xl"
+  >
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hk_commute_cctv_cameras_v6';
+    const PREFS_KEY = 'hk_commute_cctv_prefs_v4';
+    const REFRESH_INTERVAL_SEC = 120;
+    const TD_CCTV_BASE = 'https://tdcctv.data.one.gov.hk/';
+    const HKEMOBILITY_CCTV_URL = 'https://www.hkemobility.gov.hk/tc/traffic-information/live/cctv';
+
+    // Route Groups Metadata (Matched to your 4 Outbound & 4 Return Commute Routes)
+    const ROUTE_GROUPS = [
+      // Outbound (To Work: Home -> Kwai Hing)
+      {
+        id: 'route1',
+        direction: 'work',
+        shortLabel: '路線 1：龍翔道 / 青山公路',
+        title: '路線 1：澳景路 → 藍田 → 觀塘道 → 龍翔道 → 呈祥道 → 青山公路',
+        subtitle: '上路北九龍幹線，經呈祥道轉青山公路葵涌段',
+        badge: '免費',
+        accentBar: 'bg-teal-500',
+        badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+        tabActive: 'bg-teal-500/20 text-teal-200 border-teal-500/40',
+      },
+      {
+        id: 'route2',
+        direction: 'work',
+        shortLabel: '路線 2：將藍 / 6號幹線',
+        title: '路線 2：將藍 → 6號幹線 → 西九龍公路 → 青葵公路 → 葵青路',
+        subtitle: '中九龍繞道直出西九龍公路，經青葵公路及葵青路往葵興',
+        badge: '$8 易通行',
+        accentBar: 'bg-violet-500',
+        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        tabActive: 'bg-violet-500/20 text-violet-200 border-violet-500/40',
+      },
+      {
+        id: 'route3',
+        direction: 'work',
+        shortLabel: '路線 3：啟德隧道 / 西九走廊',
+        title: '路線 3：藍田 → 觀塘道 → 啟德隧道 → 西九龍走廊',
+        subtitle: '經啟福道、啟德隧道、加士居道天橋及西九龍走廊往葵涌道',
+        badge: '免費',
+        accentBar: 'bg-amber-500',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        tabActive: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
+      },
+      {
+        id: 'route4',
+        direction: 'work',
+        shortLabel: '路線 4：太子道東 / 界限街',
+        title: '路線 4：藍田 → 觀塘道 → 太子道東 → 界限街',
+        subtitle: '經觀塘道、太子道東、太子道西天橋及界限街往荔枝角道／葵涌道',
+        badge: '免費',
+        accentBar: 'bg-blue-500',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        tabActive: 'bg-blue-500/20 text-blue-200 border-blue-500/40',
+      },
+
+      // Return (To Home: Kwai Hing -> Lam Tin / Tiu Keng Leng / O King Rd)
+      {
+        id: 'ret1',
+        direction: 'home',
+        shortLabel: '放工 1：呈祥道 / 龍翔道',
+        title: '放工 1：葵興 → 呈祥道 → 龍翔道 → 觀塘道 → 藍田 → 澳景路',
+        subtitle: '上路東行，經呈祥道、畢架山、龍翔道及觀塘道返藍田／澳景路',
+        badge: '免費',
+        accentBar: 'bg-teal-500',
+        badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+        tabActive: 'bg-teal-500/20 text-teal-200 border-teal-500/40',
+      },
+      {
+        id: 'ret2',
+        direction: 'home',
+        shortLabel: '放工 2：6號幹線 / 將藍',
+        title: '放工 2：葵興 → 葵青路 → 青葵公路 → 西九龍公路 → 6號幹線 → 將藍',
+        subtitle: '經青葵公路、西九龍公路直入中九龍繞道及將藍隧道返調景嶺',
+        badge: '$8 易通行',
+        accentBar: 'bg-violet-500',
+        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        tabActive: 'bg-violet-500/20 text-violet-200 border-violet-500/40',
+      },
+      {
+        id: 'ret3',
+        direction: 'home',
+        shortLabel: '放工 3：西九走廊 / 啟德隧道',
+        title: '放工 3：葵興 → 西九龍走廊 → 加士居道 → 啟德隧道 → 觀塘道 → 藍田',
+        subtitle: '經西九龍走廊南行、加士居道天橋東行、啟德隧道及啟福道返藍田',
+        badge: '免費',
+        accentBar: 'bg-amber-500',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        tabActive: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
+      },
+      {
+        id: 'ret4',
+        direction: 'home',
+        shortLabel: '放工 4：太子道 / 觀塘道',
+        title: '放工 4：葵興 → 荔枝角道 / 界限街 → 太子道東 → 觀塘道 → 藍田',
+        subtitle: '經葵涌道、太子道西天橋、太子道東及觀塘道東行返藍田',
+        badge: '免費',
+        accentBar: 'bg-blue-500',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        tabActive: 'bg-blue-500/20 text-blue-200 border-blue-500/40',
+      },
+    ];
+
+    // Default Pre-populated Commute Cameras (Verified against DATA.GOV.HK Traffic Snapshot Images)
+    const DEFAULT_CAMERAS = [
+      // ===== OUTBOUND (TO WORK) =====
+      // Route 1: 澳景路 → 藍田 → 觀塘道 → 龍翔道 → 呈祥道 → 青山公路
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'route1', hidden: false },
+      { id: 'AID07110', name: '觀塘道近勵業街 - 西行', group: 'route1', hidden: false },
+      { id: 'K809F2', name: '觀塘道近九龍灣港鐵站', group: 'route1', hidden: false },
+      { id: 'K621F', name: '觀塘道近龍翔道', group: 'route1', hidden: false },
+      { id: 'AID07115', name: '龍翔道近坪石邨 - 西行', group: 'route1', hidden: false },
+      { id: 'AID07120', name: '龍翔道近天馬苑 - 西行', group: 'route1', hidden: false },
+      { id: 'AID07121', name: '龍翔道近香港電臺 - 西行', group: 'route1', hidden: false },
+      { id: 'AID07128', name: '龍翔道近呈祥道 - 西行', group: 'route1', hidden: false },
+      { id: 'K802F', name: '呈祥道近明愛醫院', group: 'route1', hidden: false },
+      { id: 'TDSCPRKC20005', name: '青山公路葵涌段近中葵涌公園 - 北行 (2)', group: 'route1', hidden: false },
+
+      // Route 2: 將藍 → 6號幹線 → 西九龍公路 → 青葵公路 → 葵青路
+      { id: 'TK110F', name: '翠嶺路近寶順路', group: 'route2', hidden: false },
+      { id: 'K701F', name: '將軍澳藍田隧道(藍田入口)', group: 'route2', hidden: false },
+      { id: 'CK002F', name: '中九龍繞道(油麻地段) 啟德交匯處', group: 'route2', hidden: false },
+      { id: 'CK001F', name: '中九龍繞道(油麻地段) 油麻地交匯處', group: 'route2', hidden: false },
+      { id: 'K914F', name: '西九龍公路近荔灣交匯處', group: 'route2', hidden: false },
+      { id: 'TC104F', name: '青葵公路近四號貨櫃碼頭', group: 'route2', hidden: false },
+      { id: 'TW121F', name: '青葵公路/長青隧道', group: 'route2', hidden: false },
+      { id: 'TW105F', name: '葵青路近青衣大橋', group: 'route2', hidden: false },
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'route2', hidden: false },
+
+      // Route 3: 藍田 → 觀塘道 → 啟德隧道 → 西九龍走廊
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'route3', hidden: false },
+      { id: 'AID07110', name: '觀塘道近勵業街 - 西行', group: 'route3', hidden: false },
+      { id: 'AID05101', name: '啟福道近觀塘官立小學 - 西行', group: 'route3', hidden: false },
+      { id: 'K404F', name: '啟德隧道九龍城入口', group: 'route3', hidden: false },
+      { id: 'AID05110', name: '加士居道近槍會山軍營 - 西行', group: 'route3', hidden: false },
+      { id: 'AID05226', name: '加士居道近槍會山軍營 - 東行', group: 'route3', hidden: false },
+      { id: 'K816F', name: '西九龍走廊近南昌邨', group: 'route3', hidden: false },
+      { id: 'AID05121', name: '西九龍走廊近荔枝角港鐵站 - 北行', group: 'route3', hidden: false },
+      { id: 'K325F', name: '葵涌道近美孚新邨', group: 'route3', hidden: false },
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'route3', hidden: false },
+
+      // Route 4: 藍田 → 觀塘道 → 太子道東 → 界限街
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'route4', hidden: false },
+      { id: 'AID07110', name: '觀塘道近勵業街 - 西行', group: 'route4', hidden: false },
+      { id: 'K809F2', name: '觀塘道近九龍灣港鐵站', group: 'route4', hidden: false },
+      { id: 'K521F', name: '太子道東近新蒲崗', group: 'route4', hidden: false },
+      { id: 'TDSPERE10001', name: '太子道東近打鼓嶺道 - 北行', group: 'route4', hidden: false },
+      { id: 'K506F', name: '太子道西天橋近世運公園', group: 'route4', hidden: false },
+      { id: 'K209F', name: '界限街近大坑東道', group: 'route4', hidden: false },
+      { id: 'K205F', name: '彌敦道近荔枝角道', group: 'route4', hidden: false },
+      { id: 'K325F', name: '葵涌道近美孚新邨', group: 'route4', hidden: false },
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'route4', hidden: false },
+
+      // ===== RETURN (TO HOME) =====
+      // Return 1: 葵興 → 呈祥道 → 龍翔道 → 觀塘道 → 藍田 → 澳景路
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'ret1', hidden: false },
+      { id: 'AID07201', name: '呈祥道近清麗苑 - 東行', group: 'ret1', hidden: false },
+      { id: 'AID07205', name: '呈祥道近明愛醫院 - 東行', group: 'ret1', hidden: false },
+      { id: 'AID07208', name: '龍翔道近筆架山花園第二期15座 - 東行', group: 'ret1', hidden: false },
+      { id: 'AID07210', name: '龍翔道近觀景台 - 東行', group: 'ret1', hidden: false },
+      { id: 'K614F', name: '龍翔道/清水灣道', group: 'ret1', hidden: false },
+      { id: 'K621F', name: '觀塘道近龍翔道', group: 'ret1', hidden: false },
+      { id: 'K809F2', name: '觀塘道近九龍灣港鐵站', group: 'ret1', hidden: false },
+      { id: 'AID07224', name: '觀塘道近觀塘道休憩花園 - 東行', group: 'ret1', hidden: false },
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'ret1', hidden: false },
+
+      // Return 2: 葵興 → 葵青路 → 青葵公路 → 西九龍公路 → 6號幹線 → 將藍
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'ret2', hidden: false },
+      { id: 'TW105F', name: '葵青路近青衣大橋', group: 'ret2', hidden: false },
+      { id: 'TW121F', name: '青葵公路/長青隧道', group: 'ret2', hidden: false },
+      { id: 'TC104F', name: '青葵公路近四號貨櫃碼頭', group: 'ret2', hidden: false },
+      { id: 'K914F', name: '西九龍公路近荔灣交匯處', group: 'ret2', hidden: false },
+      { id: 'CK001F', name: '中九龍繞道(油麻地段) 油麻地交匯處', group: 'ret2', hidden: false },
+      { id: 'CK002F', name: '中九龍繞道(油麻地段) 啟德交匯處', group: 'ret2', hidden: false },
+      { id: 'K701F', name: '將軍澳藍田隧道(藍田入口)', group: 'ret2', hidden: false },
+      { id: 'TK110F', name: '翠嶺路近寶順路', group: 'ret2', hidden: false },
+
+      // Return 3: 葵興 → 西九龍走廊 → 加士居道 → 啟德隧道 → 觀塘道 → 藍田
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'ret3', hidden: false },
+      { id: 'K325F', name: '葵涌道近美孚新邨', group: 'ret3', hidden: false },
+      { id: 'AID05216', name: '西九龍走廊近宇晴軒 - 南行', group: 'ret3', hidden: false },
+      { id: 'K816F', name: '西九龍走廊近南昌邨', group: 'ret3', hidden: false },
+      { id: 'AID05226', name: '加士居道近槍會山軍營 - 東行', group: 'ret3', hidden: false },
+      { id: 'K404F', name: '啟德隧道九龍城入口', group: 'ret3', hidden: false },
+      { id: 'AID05232', name: '啟福道近億京中心 - 東行', group: 'ret3', hidden: false },
+      { id: 'AID07224', name: '觀塘道近觀塘道休憩花園 - 東行', group: 'ret3', hidden: false },
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'ret3', hidden: false },
+
+      // Return 4: 葵興 → 荔枝角道 / 界限街 → 太子道東 → 觀塘道 → 藍田
+      { id: 'TW108F', name: '葵涌道近葵興港鐵站', group: 'ret4', hidden: false },
+      { id: 'K325F', name: '葵涌道近美孚新邨', group: 'ret4', hidden: false },
+      { id: 'K205F', name: '彌敦道近荔枝角道', group: 'ret4', hidden: false },
+      { id: 'K209F', name: '界限街近大坑東道', group: 'ret4', hidden: false },
+      { id: 'K506F', name: '太子道西天橋近世運公園', group: 'ret4', hidden: false },
+      { id: 'K521F', name: '太子道東近新蒲崗', group: 'ret4', hidden: false },
+      { id: 'K809F2', name: '觀塘道近九龍灣港鐵站', group: 'ret4', hidden: false },
+      { id: 'AID07224', name: '觀塘道近觀塘道休憩花園 - 東行', group: 'ret4', hidden: false },
+      { id: 'K602F', name: '鯉魚門道近茶果嶺道', group: 'ret4', hidden: false },
+    ];
+
+    // Application State
+    let cameras = [];
+    let activeDirection = 'work'; // 'work' | 'home'
+    let activeFilter = 'all';
+    let gridDensity = 'normal'; // 'compact' | 'normal' | 'large'
+    let countdown = REFRESH_INTERVAL_SEC;
+    let isPaused = false;
+    let lastRefreshTimestamp = Date.now();
+    let currentLightboxCam = null;
+    let toastTimer = null;
+
+    // DOM References
+    const dashboardEl = document.getElementById('dashboard-container');
+    const filterTabsEl = document.getElementById('filter-tabs');
+    const headerSubtitleEl = document.getElementById('header-subtitle');
+    const clockMobileEl = document.getElementById('clock-mobile');
+    const clockDesktopEl = document.getElementById('clock-desktop');
+    const lastUpdatedMobileEl = document.getElementById('last-updated-mobile');
+    const lastUpdatedDesktopEl = document.getElementById('last-updated-desktop');
+    const countdownTextEl = document.getElementById('countdown-text');
+    const btnPauseEl = document.getElementById('btn-pause');
+    const btnRefreshEl = document.getElementById('btn-refresh');
+    const refreshIconEl = document.getElementById('refresh-icon');
+    const btnManageEl = document.getElementById('btn-manage');
+
+    // Lightbox DOM
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxId = document.getElementById('lightbox-id');
+    const lightboxGroup = document.getElementById('lightbox-group');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxError = document.getElementById('lightbox-error');
+    const lightboxTime = document.getElementById('lightbox-time');
+    const lightboxReload = document.getElementById('lightbox-reload');
+    const lightboxRawLink = document.getElementById('lightbox-raw-link');
+
+    // Manager Modal DOM
+    const manageModal = document.getElementById('manage-modal');
+    const manageClose = document.getElementById('manage-close');
+    const manageDone = document.getElementById('manage-done');
+    const addCameraForm = document.getElementById('add-camera-form');
+    const inputCamId = document.getElementById('input-cam-id');
+    const inputCamName = document.getElementById('input-cam-name');
+    const inputCamGroup = document.getElementById('input-cam-group');
+    const manageListEl = document.getElementById('manage-list');
+    const manageCountEl = document.getElementById('manage-count');
+    const btnResetPrompt = document.getElementById('btn-reset-prompt');
+    const resetConfirmActions = document.getElementById('reset-confirm-actions');
+    const btnResetConfirm = document.getElementById('btn-reset-confirm');
+    const btnResetCancel = document.getElementById('btn-reset-cancel');
+
+    // Toast DOM
+    const toastEl = document.getElementById('toast');
+    const toastDotEl = document.getElementById('toast-dot');
+    const toastMsgEl = document.getElementById('toast-msg');
+
+    // Utility: Escape HTML to prevent XSS
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Utility: Format HKT time (HH:MM:SS)
+    function formatHKTTime(date = new Date()) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Hong_Kong',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(date);
+      } catch (err) {
+        return date.toTimeString().slice(0, 8);
+      }
+    }
+
+    // Utility: Get current HKT hour (0-23) for smart default direction
+    function getHKTHour() {
+      try {
+        const h = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Hong_Kong',
+          hour: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        return parseInt(h, 10);
+      } catch (err) {
+        return new Date().getHours();
+      }
+    }
+
+    // Utility: Build cache-busted TD CCTV snapshot URL
+    function buildSnapshotUrl(camId, ts = lastRefreshTimestamp) {
+      return `${TD_CCTV_BASE}${encodeURIComponent(camId.trim().toUpperCase())}.JPG?t=${ts}`;
+    }
+
+    // Utility: Get route group object by ID
+    function getGroupMeta(groupId) {
+      return ROUTE_GROUPS.find((g) => g.id === groupId) || ROUTE_GROUPS[0];
+    }
+
+    // Utility: Get route groups for the currently active direction
+    function getActiveRouteGroups() {
+      return ROUTE_GROUPS.filter((g) => g.direction === activeDirection);
+    }
+
+    // Utility: Show non-blocking toast message
+    function showToast(message, isError = false) {
+      toastMsgEl.textContent = message;
+      toastDotEl.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      toastEl.classList.remove('hidden');
+      toastEl.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+        toastEl.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Persistence: Load cameras and preferences from localStorage
+    function loadState() {
+      try {
+        const savedCams = localStorage.getItem(STORAGE_KEY);
+        if (savedCams) {
+          const parsed = JSON.parse(savedCams);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            cameras = parsed;
+          } else {
+            cameras = DEFAULT_CAMERAS.map((c) => ({ ...c }));
+          }
+        } else {
+          cameras = DEFAULT_CAMERAS.map((c) => ({ ...c }));
+        }
+      } catch (err) {
+        cameras = DEFAULT_CAMERAS.map((c) => ({ ...c }));
+      }
+
+      try {
+        const savedPrefs = localStorage.getItem(PREFS_KEY);
+        if (savedPrefs) {
+          const prefs = JSON.parse(savedPrefs);
+          if (['work', 'home'].includes(prefs.activeDirection)) {
+            activeDirection = prefs.activeDirection;
+          }
+          if (prefs.activeFilter) activeFilter = prefs.activeFilter;
+          if (['compact', 'normal', 'large'].includes(prefs.gridDensity)) {
+            gridDensity = prefs.gridDensity;
+          }
+        } else {
+          // Default to return route from 13:00 HKT onwards
+          activeDirection = getHKTHour() >= 13 ? 'home' : 'work';
+        }
+      } catch (err) {
+        activeDirection = getHKTHour() >= 13 ? 'home' : 'work';
+      }
+
+      // Ensure activeFilter belongs to the activeDirection
+      const validGroupIds = getActiveRouteGroups().map((g) => g.id);
+      if (activeFilter !== 'all' && !validGroupIds.includes(activeFilter)) {
+        activeFilter = 'all';
+      }
+    }
+
+    // Persistence: Save cameras
+    function saveCameras() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cameras));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // Persistence: Save user preferences
+    function savePrefs() {
+      try {
+        localStorage.setItem(
+          PREFS_KEY,
+          JSON.stringify({ activeDirection, activeFilter, gridDensity })
+        );
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    // Update Direction Switcher UI & Header Subtitle
+    function updateDirectionUI() {
+      headerSubtitleEl.textContent =
+        activeDirection === 'work'
+          ? '澳景路 / 調景嶺 ➔ 葵興 (KCC)'
+          : '葵興 (KCC) ➔ 藍田 / 調景嶺 / 澳景路';
+
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        const isSelected = btn.dataset.direction === activeDirection;
+        if (btn.dataset.direction === 'work') {
+          btn.className = `dir-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            isSelected
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+          }`;
+        } else {
+          btn.className = `dir-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            isSelected
+              ? 'bg-sky-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+          }`;
+        }
+      });
+    }
+
+    // Update HKT clock displays
+    function updateClock() {
+      const timeStr = formatHKTTime(new Date());
+      clockMobileEl.textContent = timeStr;
+      clockDesktopEl.textContent = timeStr;
+    }
+
+    // Update last-refreshed time displays
+    function updateLastRefreshedDisplay() {
+      const timeStr = formatHKTTime(new Date(lastRefreshTimestamp));
+      lastUpdatedMobileEl.textContent = `更新: ${timeStr.slice(0, 5)}`;
+      lastUpdatedDesktopEl.textContent = `最後更新: ${timeStr}`;
+    }
+
+    // Return responsive grid classes based on selected density
+    function getGridClasses() {
+      if (gridDensity === 'compact') {
+        return 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3';
+      }
+      if (gridDensity === 'large') {
+        return 'grid grid-cols-1 md:grid-cols-2 gap-5';
+      }
+      return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+    }
+
+    // Update Grid Density Toggle UI
+    function updateDensityButtons() {
+      document.querySelectorAll('.density-btn').forEach((btn) => {
+        const isSelected = btn.dataset.density === gridDensity;
+        btn.className = `density-btn px-2.5 py-1 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+          isSelected
+            ? 'bg-slate-200 text-slate-950 font-semibold shadow-sm'
+            : 'text-slate-400 hover:text-slate-100 hover:bg-slate-700/60'
+        }`;
+      });
+    }
+
+    // Render Filter Tabs (Scoped to Active Direction)
+    function renderFilterTabs() {
+      const dirGroups = getActiveRouteGroups();
+      const dirGroupIds = new Set(dirGroups.map((g) => g.id));
+      const visibleCount = cameras.filter((c) => !c.hidden && dirGroupIds.has(c.group)).length;
+      const allActive = activeFilter === 'all';
+      const allLabel = activeDirection === 'work' ? '全部返工路線' : '全部放工路線';
+
+      let html = `
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-tab px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap cursor-pointer ${
+            allActive
+              ? 'bg-slate-100 text-slate-950 border-slate-100 font-semibold'
+              : 'bg-slate-800/70 text-slate-300 border-slate-700/80 hover:bg-slate-800 hover:text-white'
+          }"
+        >
+          ${allLabel} (${visibleCount})
+        </button>
+      `;
+
+      dirGroups.forEach((group) => {
+        const count = cameras.filter((c) => c.group === group.id && !c.hidden).length;
+        const isActive = activeFilter === group.id;
+        html += `
+          <button
+            type="button"
+            data-filter="${group.id}"
+            class="filter-tab px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap cursor-pointer ${
+              isActive
+                ? `${group.tabActive} font-semibold`
+                : 'bg-slate-800/70 text-slate-300 border-slate-700/80 hover:bg-slate-800 hover:text-white'
+            }"
+          >
+            ${escapeHtml(group.shortLabel)} (${count})
+          </button>
+        `;
+      });
+
+      filterTabsEl.innerHTML = html;
+
+      filterTabsEl.querySelectorAll('.filter-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          savePrefs();
+          renderFilterTabs();
+          renderDashboard();
+        });
+      });
+    }
+
+    // Render Main Dashboard Sections & Camera Cards
+    function renderDashboard() {
+      const dirGroups = getActiveRouteGroups();
+      const groupsToShow =
+        activeFilter === 'all'
+          ? dirGroups
+          : dirGroups.filter((g) => g.id === activeFilter);
+
+      const gridClass = getGridClasses();
+      const timeLabel = formatHKTTime(new Date(lastRefreshTimestamp)).slice(0, 5);
+      let html = '';
+
+      groupsToShow.forEach((group) => {
+        const groupCams = cameras
+          .map((cam, idx) => ({ ...cam, _index: idx }))
+          .filter((c) => c.group === group.id && !c.hidden);
+
+        if (groupCams.length === 0) return;
+
+        html += `
+          <section class="space-y-3">
+            <!-- Section Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-1.5 h-10 rounded-full ${group.accentBar} shrink-0 mt-0.5"></div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
+                      ${escapeHtml(group.title)}
+                    </h2>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full border ${group.badgeClass}">
+                      ${escapeHtml(group.badge)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(group.subtitle)}</p>
+                </div>
+              </div>
+              <span class="text-xs text-slate-500 font-mono shrink-0 pl-4 sm:pl-0">
+                ${groupCams.length} 個鏡頭
+              </span>
+            </div>
+
+            <!-- Camera Cards Grid -->
+            <div class="${gridClass}">
+              ${groupCams
+                .map((cam) => {
+                  const imgUrl = buildSnapshotUrl(cam.id, lastRefreshTimestamp);
+                  return `
+                    <article
+                      class="cam-card group bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-2xl overflow-hidden shadow-md transition-all cursor-pointer flex flex-col"
+                      data-cam-index="${cam._index}"
+                    >
+                      <!-- Snapshot Image Wrapper -->
+                      <div class="relative aspect-[4/3] bg-slate-950 overflow-hidden">
+                        <img
+                          src="${imgUrl}"
+                          alt="${escapeHtml(cam.name)} (${escapeHtml(cam.id)})"
+                          loading="lazy"
+                          class="cam-img w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          data-cam-id="${escapeHtml(cam.id)}"
+                        />
+                        <!-- Fallback Error Overlay -->
+                        <div class="cam-error hidden absolute inset-0 bg-slate-900/95 flex-col items-center justify-center p-3 text-center">
+                          <svg class="w-7 h-7 text-slate-600 mb-1.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                          </svg>
+                          <p class="text-xs font-medium text-slate-300">暫無影像</p>
+                          <div class="mt-2 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              class="cam-retry px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer"
+                              data-cam-id="${escapeHtml(cam.id)}"
+                            >
+                              重試
+                            </button>
+                            <a
+                              href="${HKEMOBILITY_CCTV_URL}"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="cam-ext px-2 py-1 text-[11px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+                            >
+                              出行易 ↗
+                            </a>
+                          </div>
+                        </div>
+
+                        <!-- Top-Left Camera ID Pill -->
+                        <div class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-950/80 backdrop-blur-sm border border-slate-700/70 text-[11px] font-mono font-semibold text-emerald-300">
+                          ${escapeHtml(cam.id)}
+                        </div>
+
+                        <!-- Top-Right Timestamp Pill -->
+                        <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-[10px] font-mono text-slate-300">
+                          ${timeLabel}
+                        </div>
+                      </div>
+
+                      <!-- Card Footer -->
+                      <div class="px-3 py-2.5 flex items-center justify-between gap-2 bg-slate-900">
+                        <h3 class="text-xs sm:text-sm font-medium text-slate-100 leading-snug line-clamp-2">
+                          ${escapeHtml(cam.name)}
+                        </h3>
+                        <svg class="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+                        </svg>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div class="text-center py-16 px-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <p class="text-slate-300 font-medium">此路線目前沒有可顯示的鏡頭</p>
+            <p class="text-xs text-slate-500 mt-1">請按右上角「管理鏡頭」新增或取消隱藏鏡頭。</p>
+          </div>
+        `;
+      }
+
+      dashboardEl.innerHTML = html;
+
+      // Bind image error handlers & card click events
+      dashboardEl.querySelectorAll('.cam-card').forEach((card) => {
+        const idx = parseInt(card.dataset.camIndex, 10);
+        const img = card.querySelector('.cam-img');
+        const errBox = card.querySelector('.cam-error');
+        const retryBtn = card.querySelector('.cam-retry');
+        const extLink = card.querySelector('.cam-ext');
+
+        img.addEventListener('error', () => {
+          img.classList.add('hidden');
+          errBox.classList.remove('hidden');
+          errBox.classList.add('flex');
+        });
+
+        img.addEventListener('load', () => {
+          img.classList.remove('hidden');
+          errBox.classList.add('hidden');
+          errBox.classList.remove('flex');
+        });
+
+        if (retryBtn) {
+          retryBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            errBox.classList.add('hidden');
+            errBox.classList.remove('flex');
+            img.classList.remove('hidden');
+            img.src = buildSnapshotUrl(retryBtn.dataset.camId, Date.now());
+          });
+        }
+
+        if (extLink) {
+          extLink.addEventListener('click', (e) => {
+            e.stopPropagation();
+          });
+        }
+
+        card.addEventListener('click', () => {
+          if (cameras[idx]) openLightbox(cameras[idx]);
+        });
+      });
+    }
+
+    // Refresh All Camera Images
+    function refreshAllCameras(manual = false) {
+      lastRefreshTimestamp = Date.now();
+      countdown = REFRESH_INTERVAL_SEC;
+      countdownTextEl.textContent = `${countdown}s`;
+      updateLastRefreshedDisplay();
+
+      if (manual) {
+        refreshIconEl.classList.add('animate-spin');
+        setTimeout(() => refreshIconEl.classList.remove('animate-spin'), 600);
+      }
+
+      renderDashboard();
+
+      // Also refresh lightbox if currently open
+      if (!lightboxModal.classList.contains('hidden') && currentLightboxCam) {
+        loadLightboxImage(currentLightboxCam, lastRefreshTimestamp);
+      }
+
+      if (manual) {
+        showToast('已更新全部交通快拍影像');
+      }
+    }
+
+    // Lightbox Modal Functions
+    function loadLightboxImage(cam, ts = Date.now()) {
+      const url = buildSnapshotUrl(cam.id, ts);
+      lightboxError.classList.add('hidden');
+      lightboxError.classList.remove('flex');
+      lightboxImg.classList.remove('hidden');
+      lightboxImg.src = url;
+      lightboxImg.alt = `${cam.name} (${cam.id})`;
+      lightboxRawLink.href = url;
+      lightboxTime.textContent = `載入時間: ${formatHKTTime(new Date(ts))} HKT`;
+    }
+
+    function openLightbox(cam) {
+      currentLightboxCam = cam;
+      const groupMeta = getGroupMeta(cam.group);
+      lightboxId.textContent = cam.id;
+      lightboxGroup.textContent = groupMeta.shortLabel;
+      lightboxTitle.textContent = cam.name;
+      loadLightboxImage(cam, lastRefreshTimestamp);
+
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      currentLightboxCam = null;
+    }
+
+    lightboxImg.addEventListener('error', () => {
+      lightboxImg.classList.add('hidden');
+      lightboxError.classList.remove('hidden');
+      lightboxError.classList.add('flex');
+    });
+
+    lightboxReload.addEventListener('click', () => {
+      if (currentLightboxCam) {
+        loadLightboxImage(currentLightboxCam, Date.now());
+        showToast(`已重新載入 ${currentLightboxCam.id}`);
+      }
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    // Camera Manager Modal Functions
+    function renderManageList() {
+      manageCountEl.textContent = `共 ${cameras.length} 個鏡頭`;
+      manageListEl.innerHTML = cameras
+        .map((cam, idx) => {
+          const groupMeta = getGroupMeta(cam.group);
+          const dirBadge =
+            groupMeta.direction === 'work'
+              ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">返工</span>'
+              : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">放工</span>';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${dirBadge}
+                  <span class="px-1.5 py-0.5 text-[11px] font-mono font-semibold rounded bg-slate-900 text-emerald-300 border border-slate-700">
+                    ${escapeHtml(cam.id)}
+                  </span>
+                  <span class="text-[11px] text-slate-400">
+                    ${escapeHtml(groupMeta.shortLabel)}
+                  </span>
+                  ${
+                    cam.hidden
+                      ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">已隱藏</span>'
+                      : ''
+                  }
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 truncate mt-1">
+                  ${escapeHtml(cam.name)}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-action="toggle"
+                  data-index="${idx}"
+                  class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    cam.hidden
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                      : 'bg-slate-700/80 text-slate-200 border-slate-600 hover:bg-slate-700'
+                  }"
+                >
+                  ${cam.hidden ? '顯示' : '隱藏'}
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-index="${idx}"
+                  class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-colors cursor-pointer"
+                >
+                  刪除
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      manageListEl.querySelectorAll('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          const action = btn.dataset.action;
+          if (action === 'toggle' && cameras[idx]) {
+            cameras[idx].hidden = !cameras[idx].hidden;
+            saveCameras();
+            renderManageList();
+            renderFilterTabs();
+            renderDashboard();
+          } else if (action === 'delete' && cameras[idx]) {
+            const removedId = cameras[idx].id;
+            cameras.splice(idx, 1);
+            saveCameras();
+            renderManageList();
+            renderFilterTabs();
+            renderDashboard();
+            showToast(`已刪除鏡頭 ${removedId}`);
+          }
+        });
+      });
+    }
+
+    function openManageModal() {
+      renderManageList();
+      const defaultGroup = activeDirection === 'work' ? 'route1' : 'ret1';
+      inputCamGroup.value = defaultGroup;
+      resetConfirmActions.classList.add('hidden');
+      resetConfirmActions.classList.remove('flex');
+      btnResetPrompt.classList.remove('hidden');
+      manageModal.classList.remove('hidden');
+      manageModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeManageModal() {
+      manageModal.classList.add('hidden');
+      manageModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    addCameraForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = inputCamId.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const name = inputCamName.value.trim();
+      const group = inputCamGroup.value;
+
+      if (!id || !name) {
+        showToast('請輸入有效的鏡頭編號及名稱', true);
+        return;
+      }
+
+      cameras.push({ id, name, group, hidden: false });
+      saveCameras();
+      inputCamId.value = '';
+      inputCamName.value = '';
+      renderManageList();
+      renderFilterTabs();
+      renderDashboard();
+      showToast(`已新增鏡頭 ${id}`);
+    });
+
+    btnResetPrompt.addEventListener('click', () => {
+      btnResetPrompt.classList.add('hidden');
+      resetConfirmActions.classList.remove('hidden');
+      resetConfirmActions.classList.add('flex');
+    });
+
+    btnResetCancel.addEventListener('click', () => {
+      resetConfirmActions.classList.add('hidden');
+      resetConfirmActions.classList.remove('flex');
+      btnResetPrompt.classList.remove('hidden');
+    });
+
+    btnResetConfirm.addEventListener('click', () => {
+      cameras = DEFAULT_CAMERAS.map((c) => ({ ...c }));
+      activeFilter = 'all';
+      saveCameras();
+      savePrefs();
+      resetConfirmActions.classList.add('hidden');
+      resetConfirmActions.classList.remove('flex');
+      btnResetPrompt.classList.remove('hidden');
+      renderManageList();
+      renderFilterTabs();
+      renderDashboard();
+      showToast('已重設為預設鏡頭清單');
+    });
+
+    btnManageEl.addEventListener('click', openManageModal);
+    manageClose.addEventListener('click', closeManageModal);
+    manageDone.addEventListener('click', closeManageModal);
+    manageModal.addEventListener('click', (e) => {
+      if (e.target === manageModal) closeManageModal();
+    });
+
+    // Manual Refresh & Pause Controls
+    btnRefreshEl.addEventListener('click', () => refreshAllCameras(true));
+
+    btnPauseEl.addEventListener('click', () => {
+      isPaused = !isPaused;
+      btnPauseEl.textContent = isPaused ? '繼續' : '暫停';
+      countdownTextEl.textContent = isPaused ? '已暫停' : `${countdown}s`;
+      showToast(isPaused ? '已暫停自動更新' : '已恢復每 120 秒自動更新');
+    });
+
+    // Direction Switcher Listeners
+    document.querySelectorAll('.dir-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextDir = btn.dataset.direction;
+        if (nextDir === activeDirection) return;
+        activeDirection = nextDir;
+        activeFilter = 'all';
+        savePrefs();
+        updateDirectionUI();
+        renderFilterTabs();
+        renderDashboard();
+      });
+    });
+
+    // Grid Density Toggle Listeners
+    document.querySelectorAll('.density-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gridDensity = btn.dataset.density;
+        savePrefs();
+        updateDensityButtons();
+        renderDashboard();
+      });
+    });
+
+    // Escape key closes active modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!lightboxModal.classList.contains('hidden')) closeLightbox();
+        if (!manageModal.classList.contains('hidden')) closeManageModal();
+      }
+    });
+
+    // 1-Second Ticker for Clock & Countdown
+    setInterval(() => {
+      updateClock();
+      if (!isPaused) {
+        countdown -= 1;
+        if (countdown <= 0) {
+          refreshAllCameras(false);
+        } else {
+          countdownTextEl.textContent = `${countdown}s`;
+        }
+      }
+    }, 1000);
+
+    // Initialize Application
+    loadState();
+    updateDirectionUI();
+    updateClock();
+    updateLastRefreshedDisplay();
+    updateDensityButtons();
+    renderFilterTabs();
+    renderDashboard();
+  </script>
+</body>
+</html>
